@@ -6,6 +6,9 @@
 and sampling. BlindLoop asks for something else: act on a machine, work out how it behaves
 from noisy readings, and keep that picture up to date for 100 steps while it wears.
 
+I built a classical controller that solves it: 189 of 200 unseen episodes, from the same text a
+model reads. Claude Opus 5.5 passes 0 of 6.
+
 ```
  reset(seed) ──▶ task text + first reading
  act(u1, u2, u3) ──▶ one step, one new reading of y1, y2, y3        (x 100)

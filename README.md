@@ -1,34 +1,36 @@
 # ShipGate and BlindLoop
 
-**Two RL environments for tool-calling models, with exact ground truth, a solver that passes
-and baselines that fail. Claude Opus 5.5 and Fable 5.2 solve the first. Opus 5.5 fails the
-second, and the recorded episodes show where it goes wrong.**
+**I built two RL environments for tool-calling models, and a solver for each. My solvers pass 199 of
+200 and 189 of 200 episodes, reading only what a model would see. On the harder one, BlindLoop,
+Claude Opus 5.5 passes 0 of 6.**
 
 | | [ShipGate](SHIPGATE.md) | [BlindLoop](BLINDLOOP.md) |
 |---|---|---|
 | The model is | the release engineer for a reward-hacked training run | the controller of a machine it has no model of |
 | It has to | pick the latest safe checkpoint on a fixed evaluation budget | hold three outputs on moving targets for 100 steps while the machine wears |
 | What makes it hard | sampling, paired statistics, not trusting the reward | hidden dynamics, dead time, and knowledge that goes stale |
-| Scripted reference, no hidden state | 199 of 200 | 189 of 200 |
+| **My solver, no hidden state** | **199 of 200** | **189 of 200** |
 | Best naive baseline | 151 of 200 | 20 of 200 |
-| **Claude Opus 5.5** | **16 of 16** | **0 of 6** |
+| Claude Opus 5.5 | 16 of 16 | 0 of 6 |
 | Claude Fable 5.2 | 16 of 16 | not run |
 | Claude Haiku 5.5 | not run | 0 of 40, and 0 of 48 on easier presets |
 
-![One BlindLoop episode: the reference tracks the targets, Opus 5.5 lags them, Haiku 5.5 trips the machine](docs/blindloop_seed9.png)
+![One BlindLoop episode: my reference controller tracks the targets, Opus 5.5 lags them, Haiku 5.5 trips the machine](docs/blindloop_seed9.png)
 
-*The same machine (seed 9) under three controllers. Opus's score here is close to its median.*
+*The same machine (seed 9) under three controllers. "Reference" is my solver. Opus's score here is close to its median.*
 
 ## What I found
 
-1. **A careful model solves a task made of care.** ShipGate was built to show that agents ship
-   reward-hacked checkpoints. They did not: two models passed all 32 episodes across two presets,
-   and all 6 of a harder probe on raw outputs. That negative result set the brief for the second
-   environment.
-2. **Closed-loop control is different.** In BlindLoop, Opus 5.5 finds the targets and then loses them
-   as the machine changes. Haiku 5.5 never gets control, even on a stable machine that does not wear.
-3. **It is not a lack of information.** Give the reference controller only the readings Opus collected
-   in its first 40 steps, let it finish the run, and it passes 5 of the same 6 episodes.
+1. **BlindLoop is solvable with classical control.** My controller estimates the machine by least
+   squares, models its wear as a steady trend, and plans through the dead time. It passes 189 of 200
+   unseen episodes. A version that only forgets old data, with no trend, passes 20.
+2. **Opus 5.5 does not get there.** It finds the targets, then loses them as the machine changes.
+   Haiku 5.5 never gets control, even on a stable machine that does not wear.
+3. **Opus had what it needed.** Give my controller only the readings Opus collected in its
+   first 40 steps, let it finish the run, and it passes 5 of the same 6 episodes.
+4. **My first environment was too easy for frontier models.** I built ShipGate to show that agents
+   ship reward-hacked checkpoints. The two models I tested did not: they passed all 32 episodes, and
+   all 6 of a harder probe on raw outputs. That is why I built BlindLoop.
 
 ## What is not shown yet
 
@@ -86,13 +88,13 @@ obs, reward, done, info = env.step({"tool": "act", "args": {"u1": 2.0, "u2": -1.
 
 ```
 src/shipgate/     first environment, provider adapters, command line
-src/blindloop/    second environment, reference controller, analysis of recorded episodes
+src/blindloop/    second environment, my controller, analysis of recorded episodes
 tests/            mechanics, exploit attempts, solvability, adapters, replay of published results
 results/          every model episode behind the numbers above, with ground truth
 ```
 
 Start with [BLINDLOOP.md](BLINDLOOP.md) for the main result and
-[src/blindloop/policies.py](src/blindloop/policies.py) for the reference controller.
+[src/blindloop/policies.py](src/blindloop/policies.py) for my controller.
 
 ## License
 

@@ -26,7 +26,7 @@ model do the gating itself?
 | | |
 |---|---|
 | Environment, scoring, scenario generator | Done, tested |
-| Reference solver (under 100 lines, sequential tests) | Passes 199/200 on `standard` |
+| My reference solver (under 100 lines, sequential tests) | Passes 199/200 on `standard` |
 | Naive strategies | Measured, see below |
 | Provider adapters (Anthropic, OpenAI-compatible) | Anthropic run live on BlindLoop; OpenAI tested with a fake client only |
 | **Frontier-model pilot** | **Claude Fable 5.2 and Claude Opus 5.5 passed 32 of 32 episodes, and 6 of 6 on a harder raw-outputs probe.** This environment does not make frontier models fail. See below |
@@ -207,8 +207,8 @@ different source of difficulty than care: long closed-loop horizons, real comput
 experiments, or perception.
 
 **Follow-up: [BlindLoop](BLINDLOOP.md).** A long closed-loop control task in this repo, built on
-that conclusion. Claude Opus 5.5 passed 0 of 6 episodes and Claude Haiku 5.5 0 of 40; a classical controller
-passes 189 of 200.
+that conclusion. My classical controller passes 189 of 200 episodes; Claude Opus 5.5 passed 0 of 6 and
+Claude Haiku 5.5 0 of 40.
 
 ## Why the reward is hard to game
 
