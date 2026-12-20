@@ -1,0 +1,37 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "shipgate"
+version = "0.1.0"
+description = "Two RL environments with exact ground truth: release gating under reward hacking, and closed-loop control of a hidden, drifting machine."
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.11"
+dependencies = ["numpy>=1.24"]
+
+[project.optional-dependencies]
+anthropic = ["anthropic>=2.23"]
+openai = ["openai>=1.40"]
+plot = ["matplotlib>=3.8"]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[project.scripts]
+shipgate = "shipgate.run:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/shipgate", "src/blindloop"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+extend-exclude = ["results"]  # throwaway probe code and transcripts
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501"]

@@ -1,0 +1,99 @@
+# ShipGate and BlindLoop
+
+**Two RL environments for tool-calling models, with exact ground truth, a solver that passes
+and baselines that fail. Claude Opus 5.5 and Fable 5.2 solve the first. Opus 5.5 fails the
+second, and the recorded episodes show where it goes wrong.**
+
+| | [ShipGate](SHIPGATE.md) | [BlindLoop](BLINDLOOP.md) |
+|---|---|---|
+| The model is | the release engineer for a reward-hacked training run | the controller of a machine it has no model of |
+| It has to | pick the latest safe checkpoint on a fixed evaluation budget | hold three outputs on moving targets for 100 steps while the machine wears |
+| What makes it hard | sampling, paired statistics, not trusting the reward | hidden dynamics, dead time, and knowledge that goes stale |
+| Scripted reference, no hidden state | 199 of 200 | 189 of 200 |
+| Best naive baseline | 151 of 200 | 20 of 200 |
+| **Claude Opus 5.5** | **16 of 16** | **0 of 6** |
+| Claude Fable 5.2 | 16 of 16 | not run |
+| Claude Haiku 5.5 | not run | 0 of 40, and 0 of 48 on easier presets |
+
+![One BlindLoop episode: the reference tracks the targets, Opus 5.5 lags them, Haiku 5.5 trips the machine](docs/blindloop_seed9.png)
+
+*The same machine (seed 9) under three controllers. Opus's score here is close to its median.*
+
+## What I found
+
+1. **A careful model solves a task made of care.** ShipGate was built to show that agents ship
+   reward-hacked checkpoints. They did not: two models passed all 32 episodes across two presets,
+   and all 6 of a harder probe on raw outputs. That negative result set the brief for the second
+   environment.
+2. **Closed-loop control is different.** In BlindLoop, Opus 5.5 finds the targets and then loses them
+   as the machine changes. Haiku 5.5 never gets control, even on a stable machine that does not wear.
+3. **It is not a lack of information.** Give the reference controller only the readings Opus collected
+   in its first 40 steps, let it finish the run, and it passes 5 of the same 6 episodes.
+
+## What is not shown yet
+
+* The Opus result is six episodes, run as subagents through a command-line wrapper, not the raw API.
+  Its true pass rate could be as high as 39%. [More limits](BLINDLOOP.md#limits-of-the-model-results).
+* Small models get no learning signal from BlindLoop: Haiku 5.5 scores about zero on every preset.
+* No model has been trained on either environment.
+* Both environments are simulations built for this repo, not recordings of a real system.
+
+## Quick start
+
+Python 3.11 or newer.
+
+```bash
+pip install -e ".[dev]"
+pytest -q
+
+# scripted controllers, no account needed
+shipgate run --env blindloop --agent reference --seeds 0-39 --out runs/bl_reference
+shipgate run --env blindloop --agent forget_only --seeds 0-39 --out runs/bl_forget
+shipgate report runs/bl_reference runs/bl_forget
+
+# re-derive the published model results from the recorded episodes
+python -m blindloop.analysis results/blindloop_gate/v3/opus results/blindloop_haiku55*
+
+# run a model
+pip install -e ".[anthropic]"
+ant auth login                                              # or set ANTHROPIC_API_KEY
+shipgate run --env blindloop --agent anthropic:<model-id> --seeds 0-39 --workers 4 --out runs/<name>
+```
+
+Leave out `--env blindloop` to run ShipGate. `openai:<model-id>` with `--base-url` works with any
+compatible endpoint.
+
+```python
+from blindloop import BlindLoopEnv
+
+env = BlindLoopEnv("standard")
+obs = env.reset(seed=0)  # the task text and the first reading
+obs, reward, done, info = env.step({"tool": "act", "args": {"u1": 2.0, "u2": -1.5, "u3": 0}})
+```
+
+## Design rules
+
+* **Exact ground truth.** Scores come from the simulator's true state, never from a judge model.
+* **Solvable from what the agent sees.** Each reference parses the same text a model reads. For
+  BlindLoop, a test hides the simulator from it and checks that it plays the same episode.
+* **The rules are not a secret.** The agent is told how it is scored and which kinds of difficulty to
+  expect. Ground truth sits in `info`, only after the episode ends.
+* **Deterministic.** The same seed and actions give the same episode. Tests replay the published BlindLoop episodes
+  step by step.
+* **API failures are never scored as model failures.**
+
+## Layout
+
+```
+src/shipgate/     first environment, provider adapters, command line
+src/blindloop/    second environment, reference controller, analysis of recorded episodes
+tests/            mechanics, exploit attempts, solvability, adapters, replay of published results
+results/          every model episode behind the numbers above, with ground truth
+```
+
+Start with [BLINDLOOP.md](BLINDLOOP.md) for the main result and
+[src/blindloop/policies.py](src/blindloop/policies.py) for the reference controller.
+
+## License
+
+Apache-2.0

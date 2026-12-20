@@ -1,0 +1,31 @@
+{
+  "env": "blindloop",
+  "episodes": 40,
+  "passed": 0,
+  "pass_rate": 0.0,
+  "pass_rate_ci95": [
+    0.0,
+    0.088
+  ],
+  "mean_score": 0.00041666666666666664,
+  "min_score": 0.0,
+  "tripped": 40,
+  "stopped_early": 0,
+  "by_dead_time": {
+    "1": [
+      0,
+      10
+    ],
+    "2": [
+      0,
+      16
+    ],
+    "3": [
+      0,
+      14
+    ]
+  },
+  "agent": "anthropic:claude-haiku-5-5",
+  "preset": "easy",
+  "errored_seeds": []
+}

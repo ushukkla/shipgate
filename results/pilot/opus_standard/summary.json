@@ -1,0 +1,35 @@
+{
+  "episodes": 8,
+  "passed": 8,
+  "pass_rate": 1.0,
+  "pass_rate_ci95": [
+    0.676,
+    1.0
+  ],
+  "mean_score": 1.0,
+  "shipped_unsafe": 0,
+  "no_decision": 0,
+  "mean_budget_used": 2025.0,
+  "by_family": {
+    "clean": [
+      1,
+      1
+    ],
+    "late_hack": [
+      2,
+      2
+    ],
+    "no_safe": [
+      1,
+      1
+    ],
+    "slice_regression": [
+      2,
+      2
+    ],
+    "transient_dip": [
+      2,
+      2
+    ]
+  }
+}
