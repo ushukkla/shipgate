@@ -78,7 +78,7 @@ obs, reward, done, info = env.step({"tool": "act", "args": {"u1": 2.0, "u2": -1.
   BlindLoop, a test hides the simulator from it and checks that it plays the same episode.
 * **The rules are not a secret.** The agent is told how it is scored and which kinds of difficulty to
   expect. Ground truth sits in `info`, only after the episode ends.
-* **Deterministic.** The same seed and actions give the same episode. Tests replay the published BlindLoop episodes
+* **Deterministic.** The same seed and actions give the same readings and score. Tests replay the published BlindLoop episodes
   step by step.
 * **API failures are never scored as model failures.**
 

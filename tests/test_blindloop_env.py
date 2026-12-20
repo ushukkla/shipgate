@@ -249,7 +249,8 @@ def test_recorded_model_episodes_replay_exactly(path):
         obs, reward, _, info = env.step(s["action"])
         assert obs == s["observation"]
     assert env.done and reward == ep["info"]["score"]
-    assert info["truth"]["y"] == ep["info"]["truth"]["y"]
+    # Hidden outputs may differ in the last digit between platforms; readings and score may not.
+    np.testing.assert_allclose(info["truth"]["y"], ep["info"]["truth"]["y"], rtol=0, atol=1e-9)
 
 
 def test_tool_schema_is_a_valid_function_definition():
